@@ -3,34 +3,48 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    // TODO: implement the five REST actions per the README contract.
-
-    public function index()
+    public function index(): JsonResponse
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        return response()->json(['data' => Item::query()->orderBy('id')->get()]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::create($this->validatedItem($request) + ['stock' => 0]);
+
+        return response()->json($item, 201);
     }
 
-    public function show(string $id)
+    public function show(Item $item): JsonResponse
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        return response()->json($item);
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, Item $item): JsonResponse
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item->update($this->validatedItem($request));
+
+        return response()->json($item);
     }
 
-    public function destroy(string $id)
+    public function destroy(Item $item): JsonResponse
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function validatedItem(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0', 'max:1.7976931348623157e308'],
+            'stock' => ['sometimes', 'required', 'integer', 'min:0', 'max:4294967295'],
+        ]);
     }
 }
